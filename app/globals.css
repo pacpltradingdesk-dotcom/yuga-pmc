@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@theme {
+  /* Surfaces — asphalt/charcoal */
+  --color-bg: oklch(16% 0.01 250);
+  --color-surface: oklch(21% 0.012 250);
+  --color-surface-2: oklch(26% 0.014 250);
+  --color-border: oklch(34% 0.012 250);
+  --color-text: oklch(96% 0.005 250);
+  --color-muted: oklch(72% 0.01 250);
+
+  /* Accents — amber (PMC), steel-blue (Capital), eco-green (Tech/Bio) */
+  --color-accent: oklch(74% 0.16 70);
+  --color-accent-2: oklch(68% 0.12 250);
+  --color-accent-3: oklch(70% 0.15 150);
+
+  --font-display: var(--font-display-face);
+  --font-body: var(--font-body-face);
+
+  --radius-card: 14px;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Secondary accent — electric cyan */
+  --color-cyan: oklch(78% 0.14 210);
+  --color-cyan-deep: oklch(66% 0.15 230);
+}
+
+:root {
+  --text-hero: clamp(2.6rem, 1rem + 7vw, 6.5rem);
+  --text-h2: clamp(1.8rem, 1rem + 3vw, 3rem);
+  --space-section: clamp(4rem, 3rem + 5vw, 9rem);
+  --duration: 300ms;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body-face), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 {
+  font-family: var(--font-display-face), var(--font-body-face), sans-serif;
+  line-height: 1.05;
+}
+/* Amber selection */
+::selection {
+  background: color-mix(in oklch, var(--color-accent) 35%, transparent);
+  color: var(--color-text);
+}
+
+/* Gradient scrollbar */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--color-bg); }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--color-accent), var(--color-cyan-deep));
+  border-radius: 99px;
+  border: 2px solid var(--color-bg);
+}
+
+/* Lenis — prevent height conflicts with smooth scroll */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* ============================================================
+   Cinematic utilities (Tailwind v4 @utility blocks)
+   ============================================================ */
+
+/* Fixed full-screen noise grain overlay */
+@utility grain {
+  position: relative;
+  &::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    z-index: 9999;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* Frosted glass surface */
+@utility glass {
+  background: color-mix(in oklch, var(--color-surface) 55%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid color-mix(in oklch, var(--color-text) 8%, transparent);
+}
+
+/* Tinted ambient glow — amber tone, non-neon */
+@utility glow {
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--color-accent) 20%, transparent),
+    0 0 40px -12px color-mix(in oklch, var(--color-accent) 40%, transparent);
+}
+
+/* Amber → cyan text gradient */
+@utility text-gradient {
+  background: linear-gradient(
+    100deg,
+    var(--color-accent) 0%,
+    var(--color-cyan) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Hide native cursor only on fine-pointer devices (injected by Cursor.tsx) */
+html.cursor-none-fine,
+html.cursor-none-fine * {
+  cursor: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

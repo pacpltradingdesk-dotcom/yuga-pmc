@@ -1,0 +1,59 @@
+name: Deploy to GitHub Pages
+
+# This workflow assumes project-3's CONTENTS are the root of a dedicated GitHub
+# repo (as with the earlier "yuga-pmc-live" deploy). It will NOT auto-run while
+# nested inside the D:\rahul monorepo, because GitHub only reads workflows from
+# the repository root.
+#
+# Setup once:
+#   1. Create a repo (e.g. yuga-pmc-live) and push these files to its default branch.
+#   2. Repo Settings → Pages → Build and deployment → Source = "GitHub Actions".
+#   3. If served from a subpath (https://<user>.github.io/<repo>/), set
+#      NEXT_PUBLIC_BASE_PATH below to "/<repo>". For a user/org root or custom
+#      domain, leave it empty.
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Set to "/your-repo-name" if deployed under a subpath; empty for root/custom domain.
+      NEXT_PUBLIC_BASE_PATH: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: touch out/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
