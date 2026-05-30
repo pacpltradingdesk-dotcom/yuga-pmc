@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Set to "/your-repo-name" if deployed under a subpath; empty for root/custom domain.
-      NEXT_PUBLIC_BASE_PATH: ""
+      NEXT_PUBLIC_BASE_PATH: "/yuga-pmc"
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
